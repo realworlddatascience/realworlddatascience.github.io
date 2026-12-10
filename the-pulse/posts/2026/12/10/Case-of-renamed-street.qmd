@@ -1,0 +1,127 @@
+---
+title: "Data Quality Under the Lens: The curious case of the renamed street"
+description: |
+ This month’s Data Quality Under the Lens begins with a Dublin taxi ride that takes an unexpected turn when Apple Maps lists Foxfield Saint John as “Foxfield Street John”. The column uses the mix-up to show why automated data changes need reliable sources and human oversight.
+categories:
+  - Data Quality
+  - Governance
+  - Policy
+author: Daragh O Brien 
+date: 2026-12-10
+date-format: long
+toc: true
+image: images/thumbnail.jpeg
+---
+
+*Data Quality Under the Lens is a new Real World Data Science column. Each edition explores real-world moments where data quality shaped outcomes, sometimes driving failure, sometimes preventing it. From near misses to hard lessons learned, we look at what happens when data is up to the task... or falls short.* 
+
+*If you spot a real world problem and think data quality could lie at the heart of the story, [send it in to the RWDS mailbox]((mailto:rwds@rss.org.uk)) and our Data Quality Detectives will analyse whether the Silent Drift, Proxy Trap, Spreadsheet Cascade, Governance Vacuum or Metric Mirage is responsible.*
+
+## The Case of the Month 
+A few months ago, I staggered off a late flight from London and fell into a taxi at Dublin airport. “Take me to this address” I said to the driver and gave him the name of the street I was going to be staying on that night. “That address doesn’t exist. Can you repeat it for me” replied the cabbie. Exhausted, I repeated the address. “No, sir. I can’t find that address” my driver politely intoned.
+
+The data quality geek in me woke from slumber and leaned forward as the cabbie handed me his phone to let me see that the search for “Foxfield St. John” was not returning directions to Foxfield Saint John, the street I had lived on since Bohemian Rhapsody had been at number 1 in the UK charts, George Bush Snr had been appointed Director of the CIA, and Rocky graced the movie screens.
+
+That street had, it seemed, been erased. In its place was something else. A location I’d never seen before. Wearily I clicked on the list entry for “Foxfield Street John”, returned the phone, sat back in my seat, and hoped for the best. But my data mind churned: What had happened? Could I fix it? And what else might this error have impacted?
+
+## What Actually Happened? 
+
+**The Data**
+Apple, or one of their suppliers, had decided to standardise street name data in Apple Maps. A process changed the abbreviations of street name parts to their unabbreviated form. This sort of data cleansing and standardisation activity is not uncommon. Back in my phone company days I did it a lot, particularly when moving the address data from one system or process to another.  But this data represents real world places. Also, when combined with other data, it can become personal data.
+
+
+**The Fault Line**
+Data Quality broke down because the map no longer matched the territory. The data was improved based on a rule that was, at best, incomplete. Furthermore, the data did not match established reference data sets (the Irish Ordnance Survey Office has a very detailed street database). The rule was incomplete because reality did something that the rule didn’t anticipate. The rule looked for instances of “St.” in a street name and applied the logic: “St. = Street”. But it didn’t look at what came after the St.
+
+
+**The Blind Spot**
+This incomplete business rule is the blind spot: the assumption that “St.” in a street name will always mean ‘Street’. Because “St.” is also an abbreviation for “Saint”. And the data standardisation process that was applied did not consider what data was contained in the street name post modifier or street name post directional part of the street name, which are usually after the primary Street Name segment.
+The pattern wasn’t recognised by the rule, so it applied the standard it had.
+
+Data Quality broke down because the map no longer matched the territory. The data was improved based on a rule that was, at best, incomplete. Furthermore, the data did not match established reference data sets (the Irish Ordnance Survey Office has a very detailed street database). The rule was incomplete because reality did something that the rule didn’t anticipate. The rule looked for instances of “St.” in a street name and applied the logic: “St. = Street”. But it didn’t look at what came after the St.
+
+
+**The Amplifier**
+This type of issue is magnified by automation at scale. It is particularly amplified by processes which learn from patterns in the data and then infer what the data should be. Perhaps <streetname><saint name> is a unique or very rare pattern in Irish addresses, but the amplification of automation meant the assumptions were applied unchecked.
+The problem was further amplified, for me, by the lack of any simple mechanism to report an error with an entire street name to Apple. Their error reporting process for Apple Maps allows you to report an error at the level of a specific address. But my error was an error affecting every property on that street.
+But remember how I mentioned that the street name can become personal data relating to me? I filed a Right of Rectification Request under GDPR to request that the street name data displayed in Apple Maps be changed as data relating to me was wrong.
+
+
+## Disaster or Near-Miss? 
+In this context, the data was meant to represent the location where I wanted to go so I could get some rest in my childhood home after a long day travelling. For the purpose for which the data was being processed it was a disaster at the level of the affected person. I was able to work around the problem and figure out that “Foxfield Street John” was “Foxfield Saint John”. And I was (eventually) able to get the symptom fixed, but I had to invoke a legal right over personal data to do so because the standard error reporting process doesn’t seem to think that they can make errors affecting more than one physical address.
+
+![](images/thumbnail.jpeg){width=80% fig-align="center"}
+
+Depending on the context of use of the location data, an error that erases the master data or reference data from existence could have more significant affects or impacts. In my telco days, the accuracy and reliability of address data meant the difference between being able to automatically switch on a customer’s service at the point of sale and having to dispatch a (very expensive) technician to go to their property to connect them.
+
+So, what happened? I suspect that Apple embarked on a data cleansing process. They may have used a data standardisation tool that applied standard reference libraries or rules that stated <St. in StreetName = Street>. Or they may have used AI to infer the address format and, because the usual pattern in street names is that “St.” means “Street”, that inference was applied. However, that leaves open the question as to why the rules applied didn’t look at what came after the “St.” to see if it was a valid street name post modifier or street name directional modifier.
+
+Extending the data quality check to analyse that pattern would have highlighted that “John” is not a value that is consistent with the domain of values expected in street name post modifiers or street name post directional segments of a street name. Likewise, comparing data against a definitive reference data source such as a licenced copy of authoritative GIS data might have caught the inaccuracy. Either check should have flagged this as an exception in the process.
+
+
+
+## Why This Matters Now 
+The outlier errors matter more than ever now as organisations move to adopt and apply Generative and Agentic AI to data management tasks and organisations outsource deterministic decisions about quality to probabilistic systems.
+
+A small error arising from an unusual pattern of data might only affect a small number of people. But it could equally affect millions. The EU AI Act requires consideration of data quality in AI model training and in the operation of AI systems. ISO42001 reads to a data quality professional as a mandate for old school data quality control.
+
+This increasing regulatory and standards focus on the quality of outcomes from AI systems arising from the quality of the data processed by those systems comes at a time when we are beginning to see what Lisanne Bainbridge described in 1983 as the ‘Ironies of Automation’ [1], where the better a technology is at automating a process the less capable the humans overseeing that process are to intervene when something unusual happens (what Deming would call a ‘special cause’ [2]).
+
+The vignette of a street name being changed in error by an automated process and being made inaccurate when compared with reality or a surrogate source because of a failure to implement the required business rules or validation checking against such an authoritative source illustrates the optimisation of a process to the detriment of the system (again, something Deming cautioned against).
+
+
+
+## The Practitioner Takeaway:
+ 1. Standardisation to a rule is not the same as quality or accuracy. A value can be standardised but still be entirely wrong when assessed against the real world. Rules can encode assumptions or bias. Standardisation processes need to consider how to test rules against exceptions or to gracefully deal with the exception cases with error handling. In this case, extending the standardisation rule to look at the text in the next string (“John”) and testing that for consistency with known address post-directional indicators such as “Upper”,”Lower”,or “North”. “John” would not be a consistent value..
+
+2. If data represents a real-world object such as a person, address, product, or organisation, validate it against an authoritative source wherever possible and review the exceptions to the rule. In this context, address data could be checked against GIS mapping sources or postal address reference files. It’s worth considering what master reference data sets might exist to check against for any data you are standardising. This also helps baseline accuracy measures. By validating against an authoritative source you can attest to accuracy against that source. 
+
+3. Automation amplifies both strengths and weaknesses. The more confidence we place in AI, machine learning, and automated data pipelines, the more important it becomes to design controls for unusual cases. 
+
+
+
+## The Data Quality Pattern
+A Governance Vacuum occurs when data changes are made without sufficient ownership, oversight, or validation controls. The technology functions exactly as designed, but nobody is accountable for checking whether the outcome remains aligned with reality, and processes aren’t put in place to correct mistakes when they happen. Governance Vacuums are dangerous because they often remain invisible until a failure becomes impossible to ignore and someone is forced to take ownership of the issue at hand.
+
+Governance Vacuums often arise in tandem with Context Blind Spots where assumptions are made about data and data standardisation or validation rules because of the experience, or limits to the experience, individuals have with the data or the wider context that might apply. Apple’s data cleanup applied a reasonable rule (“St. in a street name means Street”) that was correct but was blind to the context that sometimes streets can be named in unusual ways.
+
+
+## Closing Relection
+AI is becoming more capable of generating, transforming, and managing data independent of human interaction. However, with great power comes greater responsibility and the responsibility for quality, and for effective oversight of that quality, becomes more important.
+The challenge for practitioners is to build systems that recognise when reality and the data describing it begin to diverge and enable people or machine processes to react appropriately in a timely manner to prevent potential harm.
+
+## References 
+
+1. Bainbridge, L. (1983) *Ironies of Automation*, Automatica, Vol 19, Issue 6,  pp775-779, DOI: https:// 10.1016/0005-1098(83)90046-8
+
+2. Deming, W. E. (2000). Out of the crisis. MIT Press
+
+::: {.further-info}
+::: grid
+
+::: {.g-col-12 .g-col-md-12}
+About the author:
+: [**Daragh O Brien**](https://www.linkedin.com/in/daraghobrien/) is the founder and CEO of Castlebridge, where he helps organisations build the strategy, governance, and ethical foundations they need to manage data and AI well. A Fellow of the Irish Computer Society, he has published widely on strategy, quality, governance, and ethics of data, and is co-author of Data Ethics 2nd edition (Kogan Page,2023). 
+
+His doctoral research at the University of Limerick explores the human factors that make data governance resilient in practice. Prior to founding Castlebridge in 2009, Daragh worked for over a decade in data quality and regulatory leadership roles in a leading Irish telecommunications company.
+
+::: {.g-col-12 .g-col-md-6}
+**Copyright and licence** : © 2026 Daragh O Brien  
+<a href="http://creativecommons.org/licenses/by/4.0/?ref=chooser-v1" target="_blank" rel="license noopener noreferrer" style="display:inline-block;">
+  <img style="height:22px!important;vertical-align:text-bottom;" src="https://mirrors.creativecommons.org/presskit/icons/cc.svg?ref=chooser-v1">
+  <img style="height:22px!important;margin-left:3px;vertical-align:text-bottom;" src="https://mirrors.creativecommons.org/presskit/icons/by.svg?ref=chooser-v1">
+</a>
+This article is licensed under a Creative Commons Attribution 4.0 (CC BY 4.0)
+<a href="http://creativecommons.org/licenses/by/4.0/?ref=chooser-v1" target="_blank" rel="license noopener noreferrer" style="display:inline-block;">International licence</a>.
+:::
+
+::: {.g-col-12 .g-col-md-6}
+**How to cite** :  
+O Brien, Daragh 2026. “**Data Quality Under the Lens: The curious case of the renamed street**” *Real World Data Science*, 2026. [URL](https://realworlddatascience.net/the-pulse/posts/2026/12/10/the-pulse/posts/2026/12/10/Case-of-renamed-street.html)
+:::
+
+:::
+:::
+
+
+
