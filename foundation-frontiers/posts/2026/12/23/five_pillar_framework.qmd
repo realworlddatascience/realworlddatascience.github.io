@@ -1,0 +1,185 @@
+---
+title: "From Dataset to Discovery: Applying the Five-Pillar Framework in GWAS, PRS, and Rare Variant Studies"
+description: |
+  This practical field guide builds on the first article by showing how the five-pillar framework can be applied once researchers have shortlisted candidate genomic datasets. It focuses on study-specific quality control, linkage and longitudinal structure, and the distinct dataset requirements of GWAS, polygenic risk score validation, and rare variant analyses.
+categories:
+  - Genomics
+  - Data science
+  - Research methods
+author:
+  - Alieyeh Sarabandi Moghaddam
+  - Fatemeh Torabi
+affiliation: Dementia Platform UK
+date: last-modified
+date-format: long
+toc: true
+format:
+  html:
+    theme: [lux, rwds.scss]
+    css: rwds.css
+    toc: true
+    grid:
+      sidebar-width: 0px
+      body-width: 1000px
+      margin-width: 250px
+    code-annotations: below
+    mermaid:
+      theme: neutral
+execute:
+  eval: false
+  echo: true
+  messages: false
+  error: false
+  warning: false
+page-layout: article
+title-block-banner: true
+image: images/thumb.jpg
+
+
+# citation: true
+---
+This practical field guide builds on the first article *“Choosing the Right Genomic Dataset: A Five-Pillar Framework for Researchers”* by showing how the five-pillar framework can be applied once researchers have shortlisted candidate genomic datasets. It focuses on study-specific quality control, linkage and longitudinal structure, and the distinct dataset requirements of GWAS, polygenic risk score validation, and rare variant analyses.
+
+As in the previous Article, this guide is aimed at researchers who may be experts in clinical, epidemiological, or data-science domains but are relatively new to working with genomic data. It is assumed that the reader has already identified one or more potentially relevant datasets and now needs to decide whether those data can be used robustly, responsibly, and reproducibly for a specific analysis.
+
+Ethics and governance remain the first gatekeeper. Even at this applied stage, a technically ideal dataset cannot be used if the proposed analysis falls outside the consent terms, data access agreement, or approved research purpose. This is especially important when linking data sources, deriving new variables, using cloud-based analysis environments, or sharing downstream results.
+
+## Introduction: The Shortlist Is Not the Finish Line
+In our previous article (Sarabandi A, 2026), we introduced a five-pillar framework to help researchers find their way through the vast landscape of genomic datasets. We showed how to move from a general need to a concrete shortlist of potentially suitable resources.
+
+This second article picks up right there. You have found the dataset and may even have access approval. The question is no longer simply, “Can I use this data?” but “How do I use it well for my study?”
+
+Many genomic projects fail not because the dataset was obviously poor, but because a subtle mismatch was missed: cases and controls were genotyped in different batches; a polygenic risk score was tested in a cohort that overlapped with the discovery GWAS; rare variants were analysed in sequencing data with inadequate coverage; or linked health records were treated as if they captured disease onset precisely when they only captured diagnosis in routine care.
+
+The five pillars are therefore not a one-off checklist. They should be revisited as the project moves from dataset selection to analysis design. In practice, this means asking three applied questions:
+
+* Does the dataset remain appropriate after study-specific QC?
+* Does the linked or longitudinal structure support the phenotype definition I want to use?
+* Do the technology, sample size, ancestry composition, and data formats match the needs of my specific study design?
+
+
+## Deepening Pillar 5: Study-Specific Quality Control
+Quality control (QC) is a shared responsibility. Data providers should supply harmonised data, documentation, and core QC metrics. Researchers, however, remain responsible for checking that the data are fit for their specific analysis subset.
+
+This is a crucial distinction. A biobank, being a large-scale resource that collects and stores biological samples alongside associated health and participant data, may have performed excellent central QC across hundreds of thousands of participants, but your analytical subset may still contain problems. For example, the subset of people with a particular biomarker may have been collected at a small number of assessment centres. Cases may be older than controls. Sequenced samples may come from a later phase of recruitment than array-genotyped samples. None of these issues necessarily invalidates the dataset, but each can introduce bias if ignored.
+
+**Sample-level QC** asks whether each individual should remain in the analysis (Marees et al., 2018; Anderson et al., 2010). Common checks include:
+
+* **Call rate:** Individuals with a high proportion of missing genotypes are often removed, because missingness can reflect poor sample quality.
+* **Sex discrepancy:** A mismatch between reported sex and genetically inferred sex can indicate sample swaps, metadata errors, or more complex biological or recording issues requiring careful review.
+* **Heterozygosity outliers:** Excessive heterozygosity can indicate contamination, while unusually low heterozygosity may suggest inbreeding or other sample issues.
+* **Relatedness:** Unrecognised relatives can inflate statistical significance in analyses that assume unrelated individuals. Depending on the study, researchers may remove one individual from each related pair or use statistical models that account for kinship.
+
+**Variant-level QC** asks whether each genetic marker should be analysed. Standard checks include variant call rate, Hardy-Weinberg equilibrium (usually assessed in controls), minor allele frequency (MAF), and imputation quality for array-based datasets (Marees et al., 2018; Laurie et al., 2010; Anderson et al., 2010). For sequencing studies, additional metrics such as read depth (DP), genotype quality (GQ), allele balance, mapping quality, and target coverage become central.
+
+Thresholds should not be copied blindly from another paper. A standard common-variant GWAS may exclude very rare variants because single-variant tests are underpowered. A rare variant burden test, in contrast, is built around rare variants and therefore requires a different QC strategy. Similarly, a strict HWE threshold may be appropriate for controls in a case-control GWAS, but applying it uncritically to affected cases can remove real disease-associated signals.
+
+**Batch effects** are one of the most common ways that technically impressive data can produce misleading results. If cases were processed on one genotyping array and controls on another, or if sequencing was performed across different centres, the analysis may detect technical differences rather than biology (Laurie et al., 2010; Tom et al., 2017). As a researcher, your first practical step is to identify all available batch variables from the data provider's documentation. You must then systematically inspect whether these batch variables correlate with your phenotype of interest. If they do, you cannot ignore them. The solution is to include relevant batch covariates in your statistical models or, ideally, use harmonized pipelines that have already been applied to the entire dataset.
+
+Tools such as PLINK 2.0 and Hail can support genotype quality control and data processing, while R packages such as SNPRelate and GENESIS provide additional functions for population structure and relatedness analysis (Chang et al., 2015). Researchers should consult the relevant package documentation or their software’s help files to identify the most appropriate functions for their dataset and analysis.
+
+Population structure and ancestry also require applied judgement. 
+**Principal component analysis (PCA)** is commonly used to capture major axes of genetic variation and reduce confounding by population stratification. However, PCA may not adequately account for complex population structures or relatedness within a cohort. Ancestry should not be treated as a simple administrative label. Self-reported ethnicity, genetic ancestry, country of recruitment, and social exposures are related but not interchangeable. For reproducible science, researchers should describe how ancestry was inferred, how samples were included or excluded, and how generalisability was interpreted. Alternative approaches include PC-AiR, which accounts for relatedness when estimating ancestry axes, and PC-Relate, which estimates genetic relatedness while accounting for population structure (Conomos et al., 2015; Conomos et al., 2016).
+
+The practical aim of QC is not to make the dataset “perfect”. It is to make the analytical dataset defensible. Exclusion should have a reason, thresholds should match the study aim, and every major decision should be documented well enough for another researcher to understand and reproduce (see Marees et al., 2018, for a detailed tutorial on standard GWAS QC practices).
+
+## Deepening Pillar 4: Linkage and Longitudinal Design
+The value of many modern genomic datasets lies not only in the DNA data, but in what can be linked to it: electronic health records (EHRs), disease registries, imaging, biomarkers, medication data, environmental exposures, and repeated assessments over time.
+
+Record linkage can transform a dataset by bringing together information about the same individual from different sources, such as electronic health records, hospital records and disease registries. This is distinct from genetic linkage, which refers to the co-inheritance of genetic markers. A cohort with genotyping and a single baseline questionnaire may support one class of questions. The same cohort linked to hospital records, death registries, cognitive assessments, and imaging can support a much richer set of analyses. Record linkage may be deterministic, using unique identifiers, or probabilistic, using combinations of participant characteristics to estimate the likelihood of a match (Sayers et al., 2016; Harron et al., 2017).  But linkage also introduces new decisions and new risks.
+
+The first issue is **phenotype definition**. Routine clinical data are collected for care, billing, and administration, not primarily for research. A diagnosis code may represent confirmed disease, suspected disease, rule-out testing, or historical recording. Researchers should therefore ask not just “what is the diagnosis code?” but “is there a published, validated algorithm for using this code to define cases and controls in this specific dataset (e.g., UK Biobank's algorithm for dementia)?” Validated algorithms often combine multiple codes, consider temporal patterns of care, and report a positive predictive value (PPV). Using an unvalidated definition can lead to substantial misclassification and, consequently, biased or underpowered results (Smoller, 2018).
+
+The second issue is **temporality**. Genotypes are generally fixed at birth, but phenotypes, exposures, diagnoses, and biomarkers change over time. For studies of incidence or progression, researchers need to distinguish prevalent disease from new disease, baseline measurements from follow-up measurements, and date of diagnosis from date of symptom onset. Misreading this timeline can turn a longitudinal study into a cross-sectional one by accident.
+
+The third issue is **missingness and attrition**. Participants with complete follow-up may differ systematically from those who drop out, move away, die, or are less frequently captured in linked records. This is particularly important in ageing and dementia research, where loss to follow-up may itself be related to health status. Researchers should also distinguish between missing clinical or phenotypic data and missing genotype data. In GWAS, genotype imputation uses reference genetic data to infer unobserved variants, whereas phenotype imputation estimates missing trait values using information from related phenotypes. These approaches address different analytical challenges (Hormozdiari et al., 2016).
+
+Finally, linkage must be considered through **governance**. Data access agreements may restrict whether external datasets can be linked, whether derived variables can leave a secure environment, and whether results can be shared with collaborators. Before designing an ambitious linked analysis, researchers should confirm that the linkage is permitted, technically possible, and supported by the data provider.
+
+## Applying the Framework to Common Genomic Study Types
+The same dataset can be excellent for one analysis and unsuitable for another. The five-pillar framework is most useful when applied to a concrete study design.
+
+
+### Use Case 1: Conducting a GWAS for a Complex Trait
+For a GWAS, the ideal dataset is usually a large, well-phenotyped cohort with genome-wide array data imputed to a high-quality reference panel, or sequencing data processed consistently across participants. The central challenge is statistical power: complex traits often involve many variants with small effects, so sample size and phenotype quality are decisive.
+
+The most important pillars are Content and Context, Quality Control and Harmonization, and Technology. Researchers should ask whether the phenotype is defined consistently, whether cases and controls come from the same underlying population, whether ancestry has been handled appropriately, and whether batch effects could mimic association.
+
+A classic pitfall is population stratification. If cases and controls differ systematically in ancestry, a GWAS may identify variants that track population history rather than disease biology. Including genetic principal components as covariates is standard, but it is not a substitute for careful study design. Researchers should also check relatedness, sex, age, assessment centre, genotyping array, and other technical or demographic variables that may be correlated with both genotype and phenotype.
+
+For GWAS, a good dataset is not just “large”. It is large enough, phenotyped well enough, and structured in a way that allows technical and population-level confounding to be controlled.
+
+An example is the GWAS of habitual physical activity conducted by Klimentidis et al. (2018), using data from over 377,000 UK Biobank participants. This study illustrates the importance of large sample sizes and consistent phenotype measurement in identifying genetic associations.
+
+### Use Case 2: Calculating and Validating a Polygenic Risk Score
+A polygenic risk score (PRS) combines the effects of many genetic variants into a single score estimating an individual's genetic liability for a trait or disease. PRS validation asks whether a score developed in one dataset performs well in an independent target cohort.
+
+For PRS work, independence is non-negotiable. The target dataset should not overlap with the GWAS discovery sample used to generate the score, otherwise performance may be inflated. Researchers should check the discovery GWAS, the target cohort, and any consortia membership carefully, especially when working with large public resources.
+
+Technology and ancestry are also central. The target dataset must contain, or be accurately imputed for the variants needed to calculate the score. Poor variant overlap, low imputation quality, strand mismatches, genome build inconsistencies, and allele frequency discrepancies can all degrade performance. Ancestry matching is equally important: a PRS developed in one ancestry group often performs less well in another, partly because allele frequencies, linkage disequilibrium patterns, and discovery GWAS sample sizes differ across populations.
+
+Validation should go beyond reporting whether the PRS is statistically associated with the outcome. Researchers should assess discrimination, calibration, incremental value over clinical risk factors, and whether performance differs across ancestry, sex, age, or other relevant groups. A score that performs well on average may still be inequitable or unreliable in subgroups (Kullo et al., 2025).
+
+For PRS, the practical question is not simply “Can I calculate the score?” but “Can I calculate it accurately, independently, and in a population where the result is interpretable?”
+
+Khera et al. (2018) demonstrated the application of genome-wide polygenic scores across five common diseases, illustrating how genetic risk can be evaluated at an individual level. More recent research has demonstrated that PRS accuracy varies across the genetic ancestry continuum, highlighting the importance of assessing score performance across diverse populations (Ding et al., 2023).
+
+### Use Case 3: Rare Variant Analysis Using Exome or Genome Data
+Rare variant analyses often require whole-exome sequencing (WES) or whole-genome sequencing (WGS), because standard genotyping arrays are not designed to capture the full spectrum of rare, novel, or population-specific variants.
+
+Here, Technology and QC become especially important. Coverage depth, capture kit, genome build, variant calling pipeline, and variant annotation can all influence which rare variants are detected. Low coverage can create false negatives, while poor mapping or contamination can create false positives. Researchers should examine not only mean coverage, but the proportion of target regions covered at usable depth (Sealock et al., 2025).
+
+Rare variant studies also have a different statistical logic from common-variant GWAS. Individual rare variants are often too infrequent to test one by one, so researchers commonly aggregate variants within genes or functional units using burden tests or variance-component methods such as SKAT. This makes annotation choices important: which variants count as protein-truncating, damaging missense, splice-altering, or otherwise functionally relevant?
+
+Study design matters just as much as technology. Family-based designs can be powerful for identifying de novo or inherited variants in rare disease. Case-control designs can support gene-based association testing, but require careful matching and sufficient sample size. Population-based cohorts may support rare variant discovery for more common outcomes, but may contain too few affected individuals for very rare diseases.
+
+For rare variant analysis, the key question is "Can this dataset detect the variants I care about with enough confidence, in enough relevant individuals to support the inference I want to make?"
+
+Backman et al. (2021) provide an example through their exome sequencing analysis of 454,787 UK Biobank participants, demonstrating how large-scale sequencing data can be used to identify associations between rare protein-altering variants and health-related traits.
+
+| Study type  | Ideal dataset  | Critical pillar checks  | Common pitfall  |
+| :---- | :---- | :---- | :---- |
+| **GWAS for a complex trait**  | Large cohort with consistent phenotype definition and genome-wide array or sequencing data  | Sample size, ancestry, relatedness, batch effects, imputation quality, phenotype validity and governance (data linkage permissions for covariates).  | False positives from population stratification or technical batch effects  |
+| **PRS validation**  | Independent target cohort with phenotype data, ancestry context, and high variant overlap with the discovery GWAS  | No sample overlap, genome build and allele harmonisation, imputation quality, ancestry matching, calibration, and governance (independence of target and discovery samples, result sharing permissions).  | Inflated performance from discovery-target overlap or poor transferability across ancestries  |
+| **Rare variant analysis**  | WES or WGS data with adequate coverage, robust variant calling, and relevant case/control or family structure  | Coverage depth, GQ/DP, annotation, family relationships, gene-based testing strategy, consent for clinically sensitive analyses, and consent for clinically sensitive or potentially actionable findings.  | Missing true rare variants because the sequencing depth or target regions are inadequate  |
+
+: Applying the five-pillar framework across study types. {#tbl-framework-study-types}
+
+## Pre-Analysis Checklist
+Before launching a full analysis, researchers should pause and document a short pre-analysis decision record. Core things to record include:
+
+* The final inclusion and exclusion criteria for samples and variants.
+* The phenotype definition and whether it captures prevalence, incidence, progression, or another outcome.
+* The ancestry inference method and how population structure will be handled.
+* The batch variables available and how they will be included or assessed.
+* The genome build, variant identifiers, and harmonisation strategy.
+* The governance constraints on linkage, derived variables, and result sharing.
+
+This small step can prevent a large amount of confusion later. It also supports reproducibility, because future collaborators can see not only what analysis was run, but why the dataset was shaped in a particular way.
+
+## Conclusion: Good Genomic Analysis Begins Before the Model Runs
+Moving from dataset to discovery is an interpretive process in which the research question, dataset structure, technical platform, phenotype definition, QC strategy, and governance conditions must be aligned.
+
+The five-pillar framework remains useful precisely because it travels with the project. Data Discovery and Access define what is possible. Technology defines what can be measured. Content and Context define what can be interpreted. Quality Control and Harmonization define what can be trusted.
+
+For researchers new to genomics, the central lesson is indeed practical: robust genomic discovery does not depend on knowing every technical detail at the outset. It depends on asking the right questions early, documenting the answers clearly, and matching the dataset to the study design before the analysis begins. That is how a shortlisted dataset becomes a defensible route to discovery. By systematically applying these pillars at each stage, you build not just a study, but a foundation for reproducible and trustworthy genomic research.
+
+## References
+1.	Sarabandi A, (21 May 2026), “Choosing the Right Genomic Dataset: A Five-Pillar Framework for Researchers” Real World Data Science, [realworlddatascience.net/applied-insights/tutorials/posts/2026/05/21/genomic-data-sets-guide.html](http://realworlddatascience.net/applied-insights/tutorials/posts/2026/05/21/genomic-data-sets-guide.html).
+2.	Smoller JW. The use of electronic health records for psychiatric phenotyping and genomics. Am J Med Genet B Neuropsychiatr Genet. 2018.
+3.	Kullo IJ, et al. Recommendations for responsible use of population descriptors in polygenic risk score development. Nat Genet. 2025;57(12):2962-2971.
+4.	Sealock JM, Ivankovic F, Liao C, et al. Tutorial: guidelines for quality filtering of whole-exome and whole-genome sequencing data for population-scale association analyses. Nat Protoc. 2025.
+5.	Marees AT, de Kluiver H, Stringer S, et al. A tutorial on conducting genome-wide association studies: Quality control and statistical analysis. Int J Methods Psychiatr Res. 2018;27(2):e1608.
+6.	Anderson, C., Pettersson, F., Clarke, G. et al. Data quality control in genetic case-control association studies. Nat Protoc 5, 1564–1573 (2010). [https://doi.org/10.1038/nprot.2010.116](https://doi.org/10.1038/nprot.2010.116)
+7.	Laurie, Cathy C., et al. "Quality control and quality assurance in genotypic data for genome‐wide association studies." Genetic epidemiology 34.6 (2010): 591-602.
+8.	Tom, Jennifer A., et al. "Identifying and mitigating batch effects in whole genome sequencing data." BMC bioinformatics 18.1 (2017): 351.
+9.	Chang, Christopher C., et al. "Second-generation PLINK: rising to the challenge of larger and richer datasets." Gigascience 4.1 (2015): s13742-015.
+10.	Conomos, M. P., Miller, M. B., & Thornton, T. A. (2015). Robust inference of population structure for ancestry prediction and correction of stratification in the presence of relatedness. Genetic epidemiology, 39(4), 276–293. [https://doi.org/10.1002/gepi.21896](https://doi.org/10.1002/gepi.21896)
+11.	Conomos, M. P., Reiner, A. P., Weir, B. S., & Thornton, T. A. (2016). Model-free Estimation of Recent Genetic Relatedness. American journal of human genetics, 98(1), 127–148. [https://doi.org/10.1016/j.ajhg.2015.11.022](https://doi.org/10.1016/j.ajhg.2015.11.022)
+12.	Sayers, A., Ben-Shlomo, Y., W Blom, A., Steele, F., Probabilistic record linkage, International Journal of Epidemiology, Volume 45, Issue 3, June 2016, Pages 954–964, [https://doi.org/10.1093/ije/dyv322](https://doi.org/10.1093/ije/dyv322)
+13.	Harron, K., Dibben, C., Boyd, J., Hjern, A., Azimaee, M., Barreto, M. L., & Goldstein, H. (2017). Challenges in administrative data linkage for research. Big data & society, 4(2), 2053951717745678. [https://doi.org/10.1177/2053951717745678](https://doi.org/10.1177/2053951717745678)
+14.	Hormozdiari, Farhad, et al. "Imputing phenotypes for genome-wide association studies." The American Journal of Human Genetics 99.1 (2016): 89-103.
+15.	Klimentidis, Y.C., Raichlen, D.A., Bea, J. et al. Genome-wide association study of habitual physical activity in over 377,000 UK Biobank participants identifies multiple variants including CADM2 and APOE. Int J Obes 42, 1161–1176 (2018). [https://doi.org/10.1038/s41366-018-0120-3](https://doi.org/10.1038/s41366-018-0120-3)
+16.	Khera, A.V., Chaffin, M., Aragam, K.G. et al. Genome-wide polygenic scores for common diseases identify individuals with risk equivalent to monogenic mutations. Nat Genet 50, 1219–1224 (2018). [https://doi.org/10.1038/s41588-018-0183-z](https://doi.org/10.1038/s41588-018-0183-z)
+17.	Ding, Y., Hou, K., Xu, Z. et al. Polygenic scoring accuracy varies across the genetic ancestry continuum. Nature 618, 774–781 (2023). [https://doi.org/10.1038/s41586-023-06079-4](https://doi.org/10.1038/s41586-023-06079-4)
+18.	Backman, J.D., Li, A.H., Marcketta, A. et al. Exome sequencing and analysis of 454,787 UK Biobank participants. Nature 599, 628–634 (2021). [https://doi.org/10.1038/s41586-021-04103-z](https://doi.org/10.1038/s41586-021-04103-z)
