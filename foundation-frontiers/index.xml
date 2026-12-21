@@ -16,8 +16,189 @@
 <height>83</height>
 <width>144</width>
 </image>
-<generator>quarto-1.11.9</generator>
-<lastBuildDate>Fri, 04 Dec 2026 00:00:00 GMT</lastBuildDate>
+<generator>quarto-1.11.10</generator>
+<lastBuildDate>Mon, 21 Dec 2026 16:13:36 GMT</lastBuildDate>
+<item>
+  <title>From Dataset to Discovery: Applying the Five-Pillar Framework in GWAS, PRS, and Rare Variant Studies</title>
+  <dc:creator>Alieyeh Sarabandi Moghaddam</dc:creator>
+  <dc:creator>Fatemeh Torabi</dc:creator>
+  <link>https://realworlddatascience.net/foundation-frontiers/posts/2026/12/23/five_pillar_framework.html</link>
+  <description><![CDATA[ 
+
+
+
+
+
+<p>This practical field guide builds on the first article <em>“Choosing the Right Genomic Dataset: A Five-Pillar Framework for Researchers”</em> by showing how the five-pillar framework can be applied once researchers have shortlisted candidate genomic datasets. It focuses on study-specific quality control, linkage and longitudinal structure, and the distinct dataset requirements of GWAS, polygenic risk score validation, and rare variant analyses.</p>
+<p>As in the previous Article, this guide is aimed at researchers who may be experts in clinical, epidemiological, or data-science domains but are relatively new to working with genomic data. It is assumed that the reader has already identified one or more potentially relevant datasets and now needs to decide whether those data can be used robustly, responsibly, and reproducibly for a specific analysis.</p>
+<p>Ethics and governance remain the first gatekeeper. Even at this applied stage, a technically ideal dataset cannot be used if the proposed analysis falls outside the consent terms, data access agreement, or approved research purpose. This is especially important when linking data sources, deriving new variables, using cloud-based analysis environments, or sharing downstream results.</p>
+<section id="introduction-the-shortlist-is-not-the-finish-line" class="level2">
+<h2 class="anchored" data-anchor-id="introduction-the-shortlist-is-not-the-finish-line">Introduction: The Shortlist Is Not the Finish Line</h2>
+<p>In our previous article (Sarabandi A, 2026), we introduced a five-pillar framework to help researchers find their way through the vast landscape of genomic datasets. We showed how to move from a general need to a concrete shortlist of potentially suitable resources.</p>
+<p>This second article picks up right there. You have found the dataset and may even have access approval. The question is no longer simply, “Can I use this data?” but “How do I use it well for my study?”</p>
+<p>Many genomic projects fail not because the dataset was obviously poor, but because a subtle mismatch was missed: cases and controls were genotyped in different batches; a polygenic risk score was tested in a cohort that overlapped with the discovery GWAS; rare variants were analysed in sequencing data with inadequate coverage; or linked health records were treated as if they captured disease onset precisely when they only captured diagnosis in routine care.</p>
+<p>The five pillars are therefore not a one-off checklist. They should be revisited as the project moves from dataset selection to analysis design. In practice, this means asking three applied questions:</p>
+<ul>
+<li>Does the dataset remain appropriate after study-specific QC?</li>
+<li>Does the linked or longitudinal structure support the phenotype definition I want to use?</li>
+<li>Do the technology, sample size, ancestry composition, and data formats match the needs of my specific study design?</li>
+</ul>
+</section>
+<section id="deepening-pillar-5-study-specific-quality-control" class="level2">
+<h2 class="anchored" data-anchor-id="deepening-pillar-5-study-specific-quality-control">Deepening Pillar 5: Study-Specific Quality Control</h2>
+<p>Quality control (QC) is a shared responsibility. Data providers should supply harmonised data, documentation, and core QC metrics. Researchers, however, remain responsible for checking that the data are fit for their specific analysis subset.</p>
+<p>This is a crucial distinction. A biobank, being a large-scale resource that collects and stores biological samples alongside associated health and participant data, may have performed excellent central QC across hundreds of thousands of participants, but your analytical subset may still contain problems. For example, the subset of people with a particular biomarker may have been collected at a small number of assessment centres. Cases may be older than controls. Sequenced samples may come from a later phase of recruitment than array-genotyped samples. None of these issues necessarily invalidates the dataset, but each can introduce bias if ignored.</p>
+<p><strong>Sample-level QC</strong> asks whether each individual should remain in the analysis (Marees et al., 2018; Anderson et al., 2010). Common checks include:</p>
+<ul>
+<li><strong>Call rate:</strong> Individuals with a high proportion of missing genotypes are often removed, because missingness can reflect poor sample quality.</li>
+<li><strong>Sex discrepancy:</strong> A mismatch between reported sex and genetically inferred sex can indicate sample swaps, metadata errors, or more complex biological or recording issues requiring careful review.</li>
+<li><strong>Heterozygosity outliers:</strong> Excessive heterozygosity can indicate contamination, while unusually low heterozygosity may suggest inbreeding or other sample issues.</li>
+<li><strong>Relatedness:</strong> Unrecognised relatives can inflate statistical significance in analyses that assume unrelated individuals. Depending on the study, researchers may remove one individual from each related pair or use statistical models that account for kinship.</li>
+</ul>
+<p><strong>Variant-level QC</strong> asks whether each genetic marker should be analysed. Standard checks include variant call rate, Hardy-Weinberg equilibrium (usually assessed in controls), minor allele frequency (MAF), and imputation quality for array-based datasets (Marees et al., 2018; Laurie et al., 2010; Anderson et al., 2010). For sequencing studies, additional metrics such as read depth (DP), genotype quality (GQ), allele balance, mapping quality, and target coverage become central.</p>
+<p>Thresholds should not be copied blindly from another paper. A standard common-variant GWAS may exclude very rare variants because single-variant tests are underpowered. A rare variant burden test, in contrast, is built around rare variants and therefore requires a different QC strategy. Similarly, a strict HWE threshold may be appropriate for controls in a case-control GWAS, but applying it uncritically to affected cases can remove real disease-associated signals.</p>
+<p><strong>Batch effects</strong> are one of the most common ways that technically impressive data can produce misleading results. If cases were processed on one genotyping array and controls on another, or if sequencing was performed across different centres, the analysis may detect technical differences rather than biology (Laurie et al., 2010; Tom et al., 2017). As a researcher, your first practical step is to identify all available batch variables from the data provider’s documentation. You must then systematically inspect whether these batch variables correlate with your phenotype of interest. If they do, you cannot ignore them. The solution is to include relevant batch covariates in your statistical models or, ideally, use harmonized pipelines that have already been applied to the entire dataset.</p>
+<p>Tools such as PLINK 2.0 and Hail can support genotype quality control and data processing, while R packages such as SNPRelate and GENESIS provide additional functions for population structure and relatedness analysis (Chang et al., 2015). Researchers should consult the relevant package documentation or their software’s help files to identify the most appropriate functions for their dataset and analysis.</p>
+<p>Population structure and ancestry also require applied judgement. <strong>Principal component analysis (PCA)</strong> is commonly used to capture major axes of genetic variation and reduce confounding by population stratification. However, PCA may not adequately account for complex population structures or relatedness within a cohort. Ancestry should not be treated as a simple administrative label. Self-reported ethnicity, genetic ancestry, country of recruitment, and social exposures are related but not interchangeable. For reproducible science, researchers should describe how ancestry was inferred, how samples were included or excluded, and how generalisability was interpreted. Alternative approaches include PC-AiR, which accounts for relatedness when estimating ancestry axes, and PC-Relate, which estimates genetic relatedness while accounting for population structure (Conomos et al., 2015; Conomos et al., 2016).</p>
+<p>The practical aim of QC is not to make the dataset “perfect”. It is to make the analytical dataset defensible. Exclusion should have a reason, thresholds should match the study aim, and every major decision should be documented well enough for another researcher to understand and reproduce (see Marees et al., 2018, for a detailed tutorial on standard GWAS QC practices).</p>
+</section>
+<section id="deepening-pillar-4-linkage-and-longitudinal-design" class="level2">
+<h2 class="anchored" data-anchor-id="deepening-pillar-4-linkage-and-longitudinal-design">Deepening Pillar 4: Linkage and Longitudinal Design</h2>
+<p>The value of many modern genomic datasets lies not only in the DNA data, but in what can be linked to it: electronic health records (EHRs), disease registries, imaging, biomarkers, medication data, environmental exposures, and repeated assessments over time.</p>
+<p>Record linkage can transform a dataset by bringing together information about the same individual from different sources, such as electronic health records, hospital records and disease registries. This is distinct from genetic linkage, which refers to the co-inheritance of genetic markers. A cohort with genotyping and a single baseline questionnaire may support one class of questions. The same cohort linked to hospital records, death registries, cognitive assessments, and imaging can support a much richer set of analyses. Record linkage may be deterministic, using unique identifiers, or probabilistic, using combinations of participant characteristics to estimate the likelihood of a match (Sayers et al., 2016; Harron et al., 2017). But linkage also introduces new decisions and new risks.</p>
+<p>The first issue is <strong>phenotype definition</strong>. Routine clinical data are collected for care, billing, and administration, not primarily for research. A diagnosis code may represent confirmed disease, suspected disease, rule-out testing, or historical recording. Researchers should therefore ask not just “what is the diagnosis code?” but “is there a published, validated algorithm for using this code to define cases and controls in this specific dataset (e.g., UK Biobank’s algorithm for dementia)?” Validated algorithms often combine multiple codes, consider temporal patterns of care, and report a positive predictive value (PPV). Using an unvalidated definition can lead to substantial misclassification and, consequently, biased or underpowered results (Smoller, 2018).</p>
+<p>The second issue is <strong>temporality</strong>. Genotypes are generally fixed at birth, but phenotypes, exposures, diagnoses, and biomarkers change over time. For studies of incidence or progression, researchers need to distinguish prevalent disease from new disease, baseline measurements from follow-up measurements, and date of diagnosis from date of symptom onset. Misreading this timeline can turn a longitudinal study into a cross-sectional one by accident.</p>
+<p>The third issue is <strong>missingness and attrition</strong>. Participants with complete follow-up may differ systematically from those who drop out, move away, die, or are less frequently captured in linked records. This is particularly important in ageing and dementia research, where loss to follow-up may itself be related to health status. Researchers should also distinguish between missing clinical or phenotypic data and missing genotype data. In GWAS, genotype imputation uses reference genetic data to infer unobserved variants, whereas phenotype imputation estimates missing trait values using information from related phenotypes. These approaches address different analytical challenges (Hormozdiari et al., 2016).</p>
+<p>Finally, linkage must be considered through <strong>governance</strong>. Data access agreements may restrict whether external datasets can be linked, whether derived variables can leave a secure environment, and whether results can be shared with collaborators. Before designing an ambitious linked analysis, researchers should confirm that the linkage is permitted, technically possible, and supported by the data provider.</p>
+</section>
+<section id="applying-the-framework-to-common-genomic-study-types" class="level2">
+<h2 class="anchored" data-anchor-id="applying-the-framework-to-common-genomic-study-types">Applying the Framework to Common Genomic Study Types</h2>
+<p>The same dataset can be excellent for one analysis and unsuitable for another. The five-pillar framework is most useful when applied to a concrete study design.</p>
+<section id="use-case-1-conducting-a-gwas-for-a-complex-trait" class="level3">
+<h3 class="anchored" data-anchor-id="use-case-1-conducting-a-gwas-for-a-complex-trait">Use Case 1: Conducting a GWAS for a Complex Trait</h3>
+<p>For a GWAS, the ideal dataset is usually a large, well-phenotyped cohort with genome-wide array data imputed to a high-quality reference panel, or sequencing data processed consistently across participants. The central challenge is statistical power: complex traits often involve many variants with small effects, so sample size and phenotype quality are decisive.</p>
+<p>The most important pillars are Content and Context, Quality Control and Harmonization, and Technology. Researchers should ask whether the phenotype is defined consistently, whether cases and controls come from the same underlying population, whether ancestry has been handled appropriately, and whether batch effects could mimic association.</p>
+<p>A classic pitfall is population stratification. If cases and controls differ systematically in ancestry, a GWAS may identify variants that track population history rather than disease biology. Including genetic principal components as covariates is standard, but it is not a substitute for careful study design. Researchers should also check relatedness, sex, age, assessment centre, genotyping array, and other technical or demographic variables that may be correlated with both genotype and phenotype.</p>
+<p>For GWAS, a good dataset is not just “large”. It is large enough, phenotyped well enough, and structured in a way that allows technical and population-level confounding to be controlled.</p>
+<p>An example is the GWAS of habitual physical activity conducted by Klimentidis et al.&nbsp;(2018), using data from over 377,000 UK Biobank participants. This study illustrates the importance of large sample sizes and consistent phenotype measurement in identifying genetic associations.</p>
+</section>
+<section id="use-case-2-calculating-and-validating-a-polygenic-risk-score" class="level3">
+<h3 class="anchored" data-anchor-id="use-case-2-calculating-and-validating-a-polygenic-risk-score">Use Case 2: Calculating and Validating a Polygenic Risk Score</h3>
+<p>A polygenic risk score (PRS) combines the effects of many genetic variants into a single score estimating an individual’s genetic liability for a trait or disease. PRS validation asks whether a score developed in one dataset performs well in an independent target cohort.</p>
+<p>For PRS work, independence is non-negotiable. The target dataset should not overlap with the GWAS discovery sample used to generate the score, otherwise performance may be inflated. Researchers should check the discovery GWAS, the target cohort, and any consortia membership carefully, especially when working with large public resources.</p>
+<p>Technology and ancestry are also central. The target dataset must contain, or be accurately imputed for the variants needed to calculate the score. Poor variant overlap, low imputation quality, strand mismatches, genome build inconsistencies, and allele frequency discrepancies can all degrade performance. Ancestry matching is equally important: a PRS developed in one ancestry group often performs less well in another, partly because allele frequencies, linkage disequilibrium patterns, and discovery GWAS sample sizes differ across populations.</p>
+<p>Validation should go beyond reporting whether the PRS is statistically associated with the outcome. Researchers should assess discrimination, calibration, incremental value over clinical risk factors, and whether performance differs across ancestry, sex, age, or other relevant groups. A score that performs well on average may still be inequitable or unreliable in subgroups (Kullo et al., 2025).</p>
+<p>For PRS, the practical question is not simply “Can I calculate the score?” but “Can I calculate it accurately, independently, and in a population where the result is interpretable?”</p>
+<p>Khera et al.&nbsp;(2018) demonstrated the application of genome-wide polygenic scores across five common diseases, illustrating how genetic risk can be evaluated at an individual level. More recent research has demonstrated that PRS accuracy varies across the genetic ancestry continuum, highlighting the importance of assessing score performance across diverse populations (Ding et al., 2023).</p>
+</section>
+<section id="use-case-3-rare-variant-analysis-using-exome-or-genome-data" class="level3">
+<h3 class="anchored" data-anchor-id="use-case-3-rare-variant-analysis-using-exome-or-genome-data">Use Case 3: Rare Variant Analysis Using Exome or Genome Data</h3>
+<p>Rare variant analyses often require whole-exome sequencing (WES) or whole-genome sequencing (WGS), because standard genotyping arrays are not designed to capture the full spectrum of rare, novel, or population-specific variants.</p>
+<p>Here, Technology and QC become especially important. Coverage depth, capture kit, genome build, variant calling pipeline, and variant annotation can all influence which rare variants are detected. Low coverage can create false negatives, while poor mapping or contamination can create false positives. Researchers should examine not only mean coverage, but the proportion of target regions covered at usable depth (Sealock et al., 2025).</p>
+<p>Rare variant studies also have a different statistical logic from common-variant GWAS. Individual rare variants are often too infrequent to test one by one, so researchers commonly aggregate variants within genes or functional units using burden tests or variance-component methods such as SKAT. This makes annotation choices important: which variants count as protein-truncating, damaging missense, splice-altering, or otherwise functionally relevant?</p>
+<p>Study design matters just as much as technology. Family-based designs can be powerful for identifying de novo or inherited variants in rare disease. Case-control designs can support gene-based association testing, but require careful matching and sufficient sample size. Population-based cohorts may support rare variant discovery for more common outcomes, but may contain too few affected individuals for very rare diseases.</p>
+<p>For rare variant analysis, the key question is “Can this dataset detect the variants I care about with enough confidence, in enough relevant individuals to support the inference I want to make?”</p>
+<p>Backman et al.&nbsp;(2021) provide an example through their exome sequencing analysis of 454,787 UK Biobank participants, demonstrating how large-scale sequencing data can be used to identify associations between rare protein-altering variants and health-related traits.</p>
+<div id="tbl-framework-study-types" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-framework-study-types-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;1: Applying the five-pillar framework across study types.
+</figcaption>
+<div aria-describedby="tbl-framework-study-types-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Study type</th>
+<th style="text-align: left;">Ideal dataset</th>
+<th style="text-align: left;">Critical pillar checks</th>
+<th style="text-align: left;">Common pitfall</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><strong>GWAS for a complex trait</strong></td>
+<td style="text-align: left;">Large cohort with consistent phenotype definition and genome-wide array or sequencing data</td>
+<td style="text-align: left;">Sample size, ancestry, relatedness, batch effects, imputation quality, phenotype validity and governance (data linkage permissions for covariates).</td>
+<td style="text-align: left;">False positives from population stratification or technical batch effects</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>PRS validation</strong></td>
+<td style="text-align: left;">Independent target cohort with phenotype data, ancestry context, and high variant overlap with the discovery GWAS</td>
+<td style="text-align: left;">No sample overlap, genome build and allele harmonisation, imputation quality, ancestry matching, calibration, and governance (independence of target and discovery samples, result sharing permissions).</td>
+<td style="text-align: left;">Inflated performance from discovery-target overlap or poor transferability across ancestries</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><strong>Rare variant analysis</strong></td>
+<td style="text-align: left;">WES or WGS data with adequate coverage, robust variant calling, and relevant case/control or family structure</td>
+<td style="text-align: left;">Coverage depth, GQ/DP, annotation, family relationships, gene-based testing strategy, consent for clinically sensitive analyses, and consent for clinically sensitive or potentially actionable findings.</td>
+<td style="text-align: left;">Missing true rare variants because the sequencing depth or target regions are inadequate</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+</section>
+</section>
+<section id="pre-analysis-checklist" class="level2">
+<h2 class="anchored" data-anchor-id="pre-analysis-checklist">Pre-Analysis Checklist</h2>
+<p>Before launching a full analysis, researchers should pause and document a short pre-analysis decision record. Core things to record include:</p>
+<ul>
+<li>The final inclusion and exclusion criteria for samples and variants.</li>
+<li>The phenotype definition and whether it captures prevalence, incidence, progression, or another outcome.</li>
+<li>The ancestry inference method and how population structure will be handled.</li>
+<li>The batch variables available and how they will be included or assessed.</li>
+<li>The genome build, variant identifiers, and harmonisation strategy.</li>
+<li>The governance constraints on linkage, derived variables, and result sharing.</li>
+</ul>
+<p>This small step can prevent a large amount of confusion later. It also supports reproducibility, because future collaborators can see not only what analysis was run, but why the dataset was shaped in a particular way.</p>
+</section>
+<section id="conclusion-good-genomic-analysis-begins-before-the-model-runs" class="level2">
+<h2 class="anchored" data-anchor-id="conclusion-good-genomic-analysis-begins-before-the-model-runs">Conclusion: Good Genomic Analysis Begins Before the Model Runs</h2>
+<p>Moving from dataset to discovery is an interpretive process in which the research question, dataset structure, technical platform, phenotype definition, QC strategy, and governance conditions must be aligned.</p>
+<p>The five-pillar framework remains useful precisely because it travels with the project. Data Discovery and Access define what is possible. Technology defines what can be measured. Content and Context define what can be interpreted. Quality Control and Harmonization define what can be trusted.</p>
+<p>For researchers new to genomics, the central lesson is indeed practical: robust genomic discovery does not depend on knowing every technical detail at the outset. It depends on asking the right questions early, documenting the answers clearly, and matching the dataset to the study design before the analysis begins. That is how a shortlisted dataset becomes a defensible route to discovery. By systematically applying these pillars at each stage, you build not just a study, but a foundation for reproducible and trustworthy genomic research.</p>
+</section>
+<section id="references" class="level2">
+<h2 class="anchored" data-anchor-id="references">References</h2>
+<ol type="1">
+<li>Sarabandi A, (21 May 2026), “Choosing the Right Genomic Dataset: A Five-Pillar Framework for Researchers” Real World Data Science, <a href="http://realworlddatascience.net/applied-insights/tutorials/posts/2026/05/21/genomic-data-sets-guide.html">realworlddatascience.net/applied-insights/tutorials/posts/2026/05/21/genomic-data-sets-guide.html</a>.</li>
+<li>Smoller JW. The use of electronic health records for psychiatric phenotyping and genomics. Am J Med Genet B Neuropsychiatr Genet. 2018.</li>
+<li>Kullo IJ, et al.&nbsp;Recommendations for responsible use of population descriptors in polygenic risk score development. Nat Genet. 2025;57(12):2962-2971.</li>
+<li>Sealock JM, Ivankovic F, Liao C, et al.&nbsp;Tutorial: guidelines for quality filtering of whole-exome and whole-genome sequencing data for population-scale association analyses. Nat Protoc. 2025.</li>
+<li>Marees AT, de Kluiver H, Stringer S, et al.&nbsp;A tutorial on conducting genome-wide association studies: Quality control and statistical analysis. Int J Methods Psychiatr Res. 2018;27(2):e1608.</li>
+<li>Anderson, C., Pettersson, F., Clarke, G. et al.&nbsp;Data quality control in genetic case-control association studies. Nat Protoc 5, 1564–1573 (2010). <a href="https://doi.org/10.1038/nprot.2010.116">https://doi.org/10.1038/nprot.2010.116</a></li>
+<li>Laurie, Cathy C., et al.&nbsp;“Quality control and quality assurance in genotypic data for genome‐wide association studies.” Genetic epidemiology 34.6 (2010): 591-602.</li>
+<li>Tom, Jennifer A., et al.&nbsp;“Identifying and mitigating batch effects in whole genome sequencing data.” BMC bioinformatics 18.1 (2017): 351.</li>
+<li>Chang, Christopher C., et al.&nbsp;“Second-generation PLINK: rising to the challenge of larger and richer datasets.” Gigascience 4.1 (2015): s13742-015.</li>
+<li>Conomos, M. P., Miller, M. B., &amp; Thornton, T. A. (2015). Robust inference of population structure for ancestry prediction and correction of stratification in the presence of relatedness. Genetic epidemiology, 39(4), 276–293. <a href="https://doi.org/10.1002/gepi.21896">https://doi.org/10.1002/gepi.21896</a></li>
+<li>Conomos, M. P., Reiner, A. P., Weir, B. S., &amp; Thornton, T. A. (2016). Model-free Estimation of Recent Genetic Relatedness. American journal of human genetics, 98(1), 127–148. <a href="https://doi.org/10.1016/j.ajhg.2015.11.022">https://doi.org/10.1016/j.ajhg.2015.11.022</a></li>
+<li>Sayers, A., Ben-Shlomo, Y., W Blom, A., Steele, F., Probabilistic record linkage, International Journal of Epidemiology, Volume 45, Issue 3, June 2016, Pages 954–964, <a href="https://doi.org/10.1093/ije/dyv322">https://doi.org/10.1093/ije/dyv322</a></li>
+<li>Harron, K., Dibben, C., Boyd, J., Hjern, A., Azimaee, M., Barreto, M. L., &amp; Goldstein, H. (2017). Challenges in administrative data linkage for research. Big data &amp; society, 4(2), 2053951717745678. <a href="https://doi.org/10.1177/2053951717745678">https://doi.org/10.1177/2053951717745678</a></li>
+<li>Hormozdiari, Farhad, et al.&nbsp;“Imputing phenotypes for genome-wide association studies.” The American Journal of Human Genetics 99.1 (2016): 89-103.</li>
+<li>Klimentidis, Y.C., Raichlen, D.A., Bea, J. et al.&nbsp;Genome-wide association study of habitual physical activity in over 377,000 UK Biobank participants identifies multiple variants including CADM2 and APOE. Int J Obes 42, 1161–1176 (2018). <a href="https://doi.org/10.1038/s41366-018-0120-3">https://doi.org/10.1038/s41366-018-0120-3</a></li>
+<li>Khera, A.V., Chaffin, M., Aragam, K.G. et al.&nbsp;Genome-wide polygenic scores for common diseases identify individuals with risk equivalent to monogenic mutations. Nat Genet 50, 1219–1224 (2018). <a href="https://doi.org/10.1038/s41588-018-0183-z">https://doi.org/10.1038/s41588-018-0183-z</a></li>
+<li>Ding, Y., Hou, K., Xu, Z. et al.&nbsp;Polygenic scoring accuracy varies across the genetic ancestry continuum. Nature 618, 774–781 (2023). <a href="https://doi.org/10.1038/s41586-023-06079-4">https://doi.org/10.1038/s41586-023-06079-4</a></li>
+<li>Backman, J.D., Li, A.H., Marcketta, A. et al.&nbsp;Exome sequencing and analysis of 454,787 UK Biobank participants. Nature 599, 628–634 (2021). <a href="https://doi.org/10.1038/s41586-021-04103-z">https://doi.org/10.1038/s41586-021-04103-z</a></li>
+</ol>
+
+
+</section>
+
+ ]]></description>
+  <category>Genomics</category>
+  <category>Data science</category>
+  <category>Research methods</category>
+  <guid>https://realworlddatascience.net/foundation-frontiers/posts/2026/12/23/five_pillar_framework.html</guid>
+  <pubDate>Mon, 21 Dec 2026 16:13:36 GMT</pubDate>
+  <media:content url="https://realworlddatascience.net/foundation-frontiers/posts/2026/12/23/images/thumb.jpg" medium="image" type="image/jpeg" height="81" width="144"/>
+</item>
 <item>
   <title>From Workarounds to Innovation: Can AI Help Latin America Build Its Own Development Path?</title>
   <dc:creator>Harry Aquije Ballon</dc:creator>
@@ -2119,109 +2300,6 @@ Demming, Anna. 2024. “Are we at risk of muting the female voice in the digital
   <guid>https://realworlddatascience.net/foundation-frontiers/posts/2024/09/17/digital-gender-gap.html</guid>
   <pubDate>Tue, 17 Sep 2024 00:00:00 GMT</pubDate>
   <media:content url="https://realworlddatascience.net/foundation-frontiers/posts/2024/09/17/images/Minoan-Illustration-991.jpg" medium="image" type="image/jpeg" height="96" width="144"/>
-</item>
-<item>
-  <title>Nowcasting upgrade for better real time estimation of GDP and inflation</title>
-  <dc:creator>Atmajitsinh Gohil</dc:creator>
-  <link>https://realworlddatascience.net/foundation-frontiers/datasciencebites/posts/2024/6/25/nowcasting-3step.html</link>
-  <description><![CDATA[ 
-
-
-
-
-
-<p>Governments, policymakers and central banks across the world are wrestling to keep rising prices under control using monetary policies such as interest rate increases. The effectiveness of such policy changes should be assessed by monitoring inflation data as well as studying the impact on real GDP, making timely and accurate access to key economic indicators crucial for policy planning. The delay in publishing economic indicators such as Real GDP, inflation and other labour related series, makes this real time assessment of the economy particularly challenging. Now Menzie Chinn at the University of Wisconsin, Baptiste Meunier at the European Central Bank and Sebastian Stumpner at the Banque de France report an approach for “nowcasting” built on previous research that develops a framework using different machine learning techniques and is flexible and adaptable compared with traditional methods<sup>1</sup>. They report on the accuracy of their 3-step framework for nowcasting global trade volume estimates, showing how it can outperform traditional methods. They also highlight that the 3-step framework can be extended beyond World Trade data.</p>
-<p>Nowcasting, an amalgamation of the term now and forecasting, provides a methodology to assess the current state of the economy by predicting the current value of inflation or Real GDP. The <a href="https://www.newyorkfed.org/research/policy/nowcast#/overview">Federal Reserve Bank of New York</a> and <a href="https://www.atlantafed.org/cqer/research/gdpnow">Federal Reserve Bank of Atlanta</a> have used nowcasting to publish real time GDP estimates, for the USA. Similarly, the <a href="https://www.clevelandfed.org/indicators-and-data/inflation-nowcasting">Federal Reserve Bank of Cleveland estimates real time inflation</a> using nowcasting methods.</p>
-<div id="fig-1" class="quarto-float quarto-figure quarto-figure-center anchored" alt="GDP digital drawing. Credit: Shutterstock, Vink Fan" data-fig-align="center">
-<figure class="quarto-float quarto-float-fig figure">
-<div aria-describedby="fig-1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="https://realworlddatascience.net/foundation-frontiers/datasciencebites/posts/2024/6/25/images/GDPshutterstock_2302082265-991.jpg" class="img-fluid quarto-figure quarto-figure-center figure-img" alt="GDP digital drawing. Credit: Shutterstock, Vink Fan">
-</div>
-<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;1: Growth of GDP with statistical graph, 3d rendering. Digital drawing. Credit: Shutterstock, Vink Fan
-</figcaption>
-</figure>
-</div>
-<p>The basic principle of nowcasting is utilising information that is published early such as using data published at higher frequency, survey data, financial indicators or economic indicators. For example, the running estimate of Real GDP (aka GDPNow) that the Federal Reserve Bank of Atlanta provides is updated 6 or 7 times a month on weekdays when one of the 7 input data sources are released. Similarly, the real GDP growth estimate that the Federal Reserve Bank of New York provides is based on data releases in categories such as housing and construction, manufacturing, surveys, retail and consumption, income, labour, international trade, prices and others.</p>
-<p>The traditional methods of nowcasting do not provide an integrated framework, and forecasters need to know which variables to use, and select a method for factor extraction and machine learning regression. Chinn, Meunier and Stumpner propose a sequential framework that selects the most important predictors. The selected variables are then summarized using Principal Component Analysis (PCA) and these factors are used as explanatory variables to perform the regression. Although traditional methods of nowcasting also utilized many of these techniques, the authors test various combinations of pre-selection, factor extraction and regression techniques and propose a combination that improves model accuracy.</p>
-<section id="model-framework-improved-flexibility-and-accuracy" class="level2">
-<h2 class="anchored" data-anchor-id="model-framework-improved-flexibility-and-accuracy">Model framework improved flexibility and accuracy:</h2>
-<p>The 3 steps in the framework are chronological steps to be performed in which the first step is pre-selection of the independent variables with the highest predictive power. The independent variables from the first step are then summarised into a few factors using factor extraction methodology in the second step. The final step consists of using the factors from step 2 to perform regression.</p>
-<div id="fig-2" class="quarto-float quarto-figure quarto-figure-center anchored" alt="The various methods that can be employed in the 3 step framework in Chinn et al (2024). Credit: National Bureau of Economic Research." data-fig-align="center">
-<figure class="quarto-float quarto-float-fig figure">
-<div aria-describedby="fig-2-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="https://realworlddatascience.net/foundation-frontiers/datasciencebites/posts/2024/6/25/images/3step-framework-methods-big.png" class="img-fluid quarto-figure quarto-figure-center figure-img" alt="The various methods that can be employed in the 3 step framework in Chinn et al (2024). Credit: National Bureau of Economic Research.">
-</div>
-<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-2-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;2: The various methods that can be employed in the 3 step framework in Chinn et al (2024). Credit: National Bureau of Economic Research.
-</figcaption>
-</figure>
-</div>
-<p>Figure&nbsp;2 summarises the various methods employed at each step in the 3 step framework. In their report Chinn, Meunier and Stumpner aim to propose the best techniques for pre-selection, factor extraction and regression. As such their 3-step framework comprises performing pre-selection using Least Angle Regression (LARS), factor extraction using Principal Component Analysis (PCA) and employing a Macroeconomic Random Forest (MRF) machine learning technique for nowcasting.</p>
-<p>The model performance or accuracy of MRF is compared with traditional methods using Root Mean Square Error (RMSE), a measure of the deviation between the actual data and the predicted data. The 3-step framework model accuracy is tested by holding the preselection and factor extraction fixed to isolate the impact of regression techniques.</p>
-<div id="fig-3" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Bar chart comparing the accuracy of different methods in terms of RMSE. Credit: National Bureau of Economic Research." data-fig-align="center">
-<figure class="quarto-float quarto-float-fig figure">
-<div aria-describedby="fig-3-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="https://realworlddatascience.net/foundation-frontiers/datasciencebites/posts/2024/6/25/images/method-accuracy-big.png" class="img-fluid quarto-figure quarto-figure-center figure-img" alt="Bar chart comparing the accuracy of different methods in terms of RMSE. Credit: National Bureau of Economic Research.">
-</div>
-<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-3-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;3: Bar chart comparing the accuracy of different methods in terms of RMSE. Credit: National Bureau of Economic Research.
-</figcaption>
-</figure>
-</div>
-<p>Figure&nbsp;3 compares the RMSE of traditional methods, machine learning tree and machine learning regression model for backcasting (t-2 and t-1), nowcasting (t) and forecasting (t+1). It highlights the greater model accuracy of MRF and Gradient Boosting compared with traditional models and tree models for backcasting, nowcasting and forecasting.</p>
-</section>
-<section id="whats-next" class="level2">
-<h2 class="anchored" data-anchor-id="whats-next">What’s Next?</h2>
-<p>Organisations such as <a href="https://nowcastinglab.org/map">The Nowcasting Lab</a> provide GDP estimates for European countries. Such nowcasting techniques have been employed by humanitarian agencies including the United Nations Refugee Agency (UNHCR) which uses nowcasting to estimate the actual forced displaced population. The nowcasting techniques, dashboards and tools have been implemented and accepted as a reliable source of information at government organisations for policy making, central banks, and financial organisations. The 3-step framework, proposed by Chinn, Meunier and Stumpner, is easily adaptable, flexible and provides higher accuracy, which will be valuable to a range of fields employing nowcasting.</p>
-<div class="article-btn">
-<p><a href="../../../../../../foundation-frontiers/index.html">Explore more data science ideas</a></p>
-</div>
-<div class="further-info">
-<div class="grid">
-<div class="g-col-12 g-col-md-12">
-<dl>
-<dt>About the author</dt>
-<dd>
-<strong>Atmajitsinh Gohil</strong> is an independent researcher in the field of AI and ML, specifically managing AI and ML risk. He has worked with consulting firm assisting clients in model risk management. He has graduated from SUNY, Buffalo with a M.S. in Economics.
-</dd>
-</dl>
-</div>
-<div class="g-col-12 g-col-md-6">
-<dl>
-<dt>Copyright and licence</dt>
-<dd>
-© 2024 Atmajitsinh Gohil
-</dd>
-</dl>
-<p><a href="http://creativecommons.org/licenses/by/4.0/?ref=chooser-v1" target="_blank" rel="license noopener noreferrer" style="display:inline-block;"> <img style="height:22px!important;vertical-align:text-bottom;" src="https://mirrors.creativecommons.org/presskit/icons/cc.svg?ref=chooser-v1"><img style="height:22px!important;margin-left:3px;vertical-align:text-bottom;" src="https://mirrors.creativecommons.org/presskit/icons/by.svg?ref=chooser-v1"></a> Text, code, and figures are licensed under a Creative Commons Attribution 4.0 (CC BY 4.0) <a href="http://creativecommons.org/licenses/by/4.0/?ref=chooser-v1" target="_blank" rel="license noopener noreferrer" style="display:inline-block;">International licence</a>, except where otherwise noted. Thumbnail image by <a href="https://www.shutterstock.com/image-illustration/growth-gdp-statistical-graph-3d-rendering-2302082265">Shutterstock Van Fink</a>.</p>
-</div>
-<div class="g-col-12 g-col-md-6">
-<dl>
-<dt>How to cite</dt>
-<dd>
-Gohil, Atmajitsinh. 2024. “Nowcasting upgrade for better real time estimation of GDP and inflation.” Real World Data Science, June 25, 2024. <a href="https://realworlddatascience.net/foundation-frontiers/posts/2024/06/25/nowcasting-3step.html">URL</a>
-</dd>
-</dl>
-</div>
-</div>
-</div>
-
-
-</section>
-
-
-<div id="quarto-appendix" class="default"><section id="footnotes" class="footnotes footnotes-end-of-document"><h2 class="anchored quarto-appendix-heading">References</h2>
-
-<ol>
-<li id="fn1"><p>Nowcasting World Trade with Machine Learning: a Three-Step Approach Chinn, M. D., Meunier, B. &amp; Stumpner, S. <em>NBER</em> <a href="https://www.nber.org/papers/w31419">DOI 10.3386/w31419</a>) ↩︎</p></li>
-</ol>
-</section></div> ]]></description>
-  <category>Forecasting</category>
-  <category>Machine learning</category>
-  <guid>https://realworlddatascience.net/foundation-frontiers/datasciencebites/posts/2024/6/25/nowcasting-3step.html</guid>
-  <pubDate>Tue, 25 Jun 2024 00:00:00 GMT</pubDate>
-  <media:content url="https://realworlddatascience.net/foundation-frontiers/datasciencebites/posts/2024/6/25/images/GDPshutterstock_2302082265-991.jpg" medium="image" type="image/jpeg" height="90" width="144"/>
 </item>
 </channel>
 </rss>
